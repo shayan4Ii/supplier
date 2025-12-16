@@ -146,8 +146,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 
                 <div class="form-group">
                     <label for="password">Password:</label>
-                    <input type="password" id="password" name="password" required 
-                           placeholder="Enter password">
+                    <div class="password-wrapper">
+                        <input type="password" id="password" name="password" required 
+                               placeholder="Enter password">
+                        <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                            <span id="password-icon">👁</span>
+                        </button>
+                    </div>
                 </div>
                 
                 <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
@@ -158,5 +163,20 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             </div>
         </div>
     </div>
+    
+    <script>
+        function togglePassword(fieldId) {
+            const input = document.getElementById(fieldId);
+            const icon = document.getElementById(fieldId + '-icon');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.textContent = '👁‍🗨';
+            } else {
+                input.type = 'password';
+                icon.textContent = '👁';
+            }
+        }
+    </script>
 </body>
 </html>

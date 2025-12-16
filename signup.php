@@ -177,15 +177,36 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 
                 <div class="form-group">
                     <label for="password">Password: *</label>
-                    <input type="password" id="password" name="password" required 
-                           placeholder="Create a password">
-                    <div class="password-hint">Password must be at least 6 characters long</div>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" name="password" required 
+                               placeholder="Create a password">
+                        <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                            <span id="password-icon">👁</span>
+                        </button>
+                    </div>
+                    <div class="password-strength">
+                        <div class="password-strength-bar" id="password-strength"></div>
+                    </div>
+                    <div class="password-requirements">
+                        <strong>Password requirements:</strong>
+                        <ul>
+                            <li id="req-length">At least 6 characters</li>
+                            <li id="req-uppercase">One uppercase letter</li>
+                            <li id="req-number">One number</li>
+                        </ul>
+                    </div>
                 </div>
                 
                 <div class="form-group">
                     <label for="confirm_password">Confirm Password: *</label>
-                    <input type="password" id="confirm_password" name="confirm_password" required 
-                           placeholder="Confirm your password">
+                    <div class="password-wrapper">
+                        <input type="password" id="confirm_password" name="confirm_password" required 
+                               placeholder="Confirm your password">
+                        <button type="button" class="password-toggle" onclick="togglePassword('confirm_password')">
+                            <span id="confirm_password-icon">👁</span>
+                        </button>
+                    </div>
+                    <div id="password-match-indicator" style="margin-top: 8px; font-size: 13px;"></div>
                 </div>
                 
                 <button type="submit" class="btn btn-primary" style="width: 100%;">Sign Up</button>
@@ -196,5 +217,97 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             </div>
         </div>
     </div>
+    
+    <script>
+        function togglePassword(fieldId) {
+            const input = document.getElementById(fieldId);
+            const icon = document.getElementById(fieldId + '-icon');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.textContent = '👁‍🗨';
+            } else {
+                input.type = 'password';
+                icon.textContent = '👁';
+            }
+        }
+        
+        // Password strength checker
+        const passwordInput = document.getElementById('password');
+        const strengthBar = document.getElementById('password-strength');
+        const reqLength = document.getElementById('req-length');
+        const reqUppercase = document.getElementById('req-uppercase');
+        const reqNumber = document.getElementById('req-number');
+        
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            let strength = 0;
+            let hasLength = false;
+            let hasUppercase = false;
+            let hasNumber = false;
+            
+            // Check length
+            if (password.length >= 6) {
+                strength++;
+                hasLength = true;
+                reqLength.classList.add('valid');
+            } else {
+                reqLength.classList.remove('valid');
+            }
+            
+            // Check for uppercase
+            if (/[A-Z]/.test(password)) {
+                strength++;
+                hasUppercase = true;
+                reqUppercase.classList.add('valid');
+            } else {
+                reqUppercase.classList.remove('valid');
+            }
+            
+            // Check for number
+            if (/\d/.test(password)) {
+                strength++;
+                hasNumber = true;
+                reqNumber.classList.add('valid');
+            } else {
+                reqNumber.classList.remove('valid');
+            }
+            
+            // Update strength bar
+            strengthBar.className = 'password-strength-bar';
+            if (strength === 1) {
+                strengthBar.classList.add('password-strength-weak');
+            } else if (strength === 2) {
+                strengthBar.classList.add('password-strength-medium');
+            } else if (strength === 3) {
+                strengthBar.classList.add('password-strength-strong');
+            }
+            
+            // Check password match
+            checkPasswordMatch();
+        });
+        
+        // Password match checker
+        const confirmPasswordInput = document.getElementById('confirm_password');
+        const matchIndicator = document.getElementById('password-match-indicator');
+        
+        confirmPasswordInput.addEventListener('input', checkPasswordMatch);
+        
+        function checkPasswordMatch() {
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+            
+            if (confirmPassword === '') {
+                matchIndicator.textContent = '';
+                matchIndicator.style.color = '';
+            } else if (password === confirmPassword) {
+                matchIndicator.textContent = '✓ Passwords match';
+                matchIndicator.style.color = '#28a745';
+            } else {
+                matchIndicator.textContent = '✗ Passwords do not match';
+                matchIndicator.style.color = '#dc3545';
+            }
+        }
+    </script>
 </body>
 </html>
